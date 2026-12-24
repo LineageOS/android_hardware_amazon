@@ -32,7 +32,7 @@ class PenService : Service() {
                 Log.d(
                     TAG,
                     "Pen ${event.get("STYLUS_SERIAL")?.trim()} " +
-                        "(fw ${event.get("STYLUS_FW_VERSION")}) battery level: $level"
+                        "(fw ${event.get("STYLUS_FW_VERSION")}) battery level: $level",
                 )
 
                 handler.post { updateBatteryLevel(level) }
