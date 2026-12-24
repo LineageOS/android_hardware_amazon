@@ -41,7 +41,8 @@ static bool registerExternalServiceImplementation(const std::string& libName,
     void* handle = dlopen(libPath.c_str(), RTLD_LAZY);
     if (handle == nullptr) {
         const char* error = dlerror();
-        ALOGE("Failed to dlopen %s: %s", libPath.c_str(), error != nullptr ? error : "unknown error");
+        ALOGE("Failed to dlopen %s: %s", libPath.c_str(),
+              error != nullptr ? error : "unknown error");
         return false;
     }
 
