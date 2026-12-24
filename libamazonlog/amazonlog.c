@@ -94,9 +94,9 @@ int __metrics_log_print_v2(int buf_id __unused, const char* tag __unused,
     return 0;
 }
 
-int __engagement_metrics_log_print(int buf_id __unused, const char* tag __unused,
-                                   int prio __unused, const char* group_id __unused,
-                                   const char* schema_id __unused, const char* fmt __unused, ...) {
+int __engagement_metrics_log_print(int buf_id __unused, const char* tag __unused, int prio __unused,
+                                   const char* group_id __unused, const char* schema_id __unused,
+                                   const char* fmt __unused, ...) {
     return 0;
 }
 
@@ -110,9 +110,8 @@ int __vitals_log_print(const char* tag __unused, const char* program __unused,
 int __vitals_log_ext_print(const char* tag __unused, const char* program __unused,
                            const char* source __unused, const char* key __unused,
                            double cv __unused, const char* unit __unused,
-                           const char* metadata __unused,
-                           const vitals_extended_data* ext __unused, vitals_type type __unused,
-                           int is_counter __unused) {
+                           const char* metadata __unused, const vitals_extended_data* ext __unused,
+                           vitals_type type __unused, int is_counter __unused) {
     return 0;
 }
 
@@ -121,7 +120,7 @@ int __vitals_log_ext_print_v2(const char* tag __unused, const char* group_id __u
                               const char* source __unused, const char* key __unused,
                               double cv __unused, const char* unit __unused,
                               const char* metadata __unused,
-                              const vitals_extended_data* ext __unused,
-                              vitals_type type __unused, int is_counter __unused) {
+                              const vitals_extended_data* ext __unused, vitals_type type __unused,
+                              int is_counter __unused) {
     return 0;
 }
