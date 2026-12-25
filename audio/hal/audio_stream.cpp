@@ -87,101 +87,101 @@ static struct audio_stream* to_amazon_common(const struct audio_stream* stream) 
  * Output streams
  */
 
-static struct v28_audio_stream_out* to_amazon(const struct audio_stream_out* stream) {
-    return reinterpret_cast<const struct v28_audio_stream_out_ext*>(stream)->amazon_stream;
+static struct amazon_audio_stream_out* to_amazon(const struct audio_stream_out* stream) {
+    return reinterpret_cast<const struct amazon_audio_stream_out_ext*>(stream)->amazon_stream;
 }
 
-COMMON_METHODS(out, struct v28_audio_stream_out_ext)
+COMMON_METHODS(out, struct amazon_audio_stream_out_ext)
 
 static int out_standby(struct audio_stream* stream) {
-    struct audio_stream* common = to_amazon_common<struct v28_audio_stream_out_ext>(stream);
+    struct audio_stream* common = to_amazon_common<struct amazon_audio_stream_out_ext>(stream);
 
     return common->standby(common);
 }
 
 static uint32_t out_get_latency(const struct audio_stream_out* stream) {
-    struct v28_audio_stream_out* amazon_stream = to_amazon(stream);
+    struct amazon_audio_stream_out* amazon_stream = to_amazon(stream);
 
     return amazon_stream->get_latency(amazon_stream);
 }
 
 static int out_set_volume(struct audio_stream_out* stream, float left, float right) {
-    struct v28_audio_stream_out* amazon_stream = to_amazon(stream);
+    struct amazon_audio_stream_out* amazon_stream = to_amazon(stream);
 
     return amazon_stream->set_volume(amazon_stream, left, right);
 }
 
 static ssize_t out_write(struct audio_stream_out* stream, const void* buffer, size_t bytes) {
-    struct v28_audio_stream_out* amazon_stream = to_amazon(stream);
+    struct amazon_audio_stream_out* amazon_stream = to_amazon(stream);
 
     return amazon_stream->write(amazon_stream, buffer, bytes);
 }
 
 static int out_get_render_position(const struct audio_stream_out* stream, uint32_t* dsp_frames) {
-    struct v28_audio_stream_out* amazon_stream = to_amazon(stream);
+    struct amazon_audio_stream_out* amazon_stream = to_amazon(stream);
 
     return amazon_stream->get_render_position(amazon_stream, dsp_frames);
 }
 
 static int out_get_next_write_timestamp(const struct audio_stream_out* stream, int64_t* timestamp) {
-    struct v28_audio_stream_out* amazon_stream = to_amazon(stream);
+    struct amazon_audio_stream_out* amazon_stream = to_amazon(stream);
 
     return amazon_stream->get_next_write_timestamp(amazon_stream, timestamp);
 }
 
 static int out_set_callback(struct audio_stream_out* stream, stream_callback_t callback,
                             void* cookie) {
-    struct v28_audio_stream_out* amazon_stream = to_amazon(stream);
+    struct amazon_audio_stream_out* amazon_stream = to_amazon(stream);
 
     return amazon_stream->set_callback(amazon_stream, callback, cookie);
 }
 
 static int out_pause(struct audio_stream_out* stream) {
-    struct v28_audio_stream_out* amazon_stream = to_amazon(stream);
+    struct amazon_audio_stream_out* amazon_stream = to_amazon(stream);
 
     return amazon_stream->pause(amazon_stream);
 }
 
 static int out_resume(struct audio_stream_out* stream) {
-    struct v28_audio_stream_out* amazon_stream = to_amazon(stream);
+    struct amazon_audio_stream_out* amazon_stream = to_amazon(stream);
 
     return amazon_stream->resume(amazon_stream);
 }
 
 static int out_drain(struct audio_stream_out* stream, audio_drain_type_t type) {
-    struct v28_audio_stream_out* amazon_stream = to_amazon(stream);
+    struct amazon_audio_stream_out* amazon_stream = to_amazon(stream);
 
     return amazon_stream->drain(amazon_stream, type);
 }
 
 static int out_flush(struct audio_stream_out* stream) {
-    struct v28_audio_stream_out* amazon_stream = to_amazon(stream);
+    struct amazon_audio_stream_out* amazon_stream = to_amazon(stream);
 
     return amazon_stream->flush(amazon_stream);
 }
 
 static int out_get_presentation_position(const struct audio_stream_out* stream, uint64_t* frames,
                                          struct timespec* timestamp) {
-    struct v28_audio_stream_out* amazon_stream = to_amazon(stream);
+    struct amazon_audio_stream_out* amazon_stream = to_amazon(stream);
 
     return amazon_stream->get_presentation_position(amazon_stream, frames, timestamp);
 }
 
 static int out_start(const struct audio_stream_out* stream) {
-    struct v28_audio_stream_out* amazon_stream = to_amazon(stream);
+    struct amazon_audio_stream_out* amazon_stream = to_amazon(stream);
 
     return amazon_stream->start(amazon_stream);
 }
 
 static int out_stop(const struct audio_stream_out* stream) {
-    struct v28_audio_stream_out* amazon_stream = to_amazon(stream);
+    struct amazon_audio_stream_out* amazon_stream = to_amazon(stream);
 
     return amazon_stream->stop(amazon_stream);
 }
 
 static int out_create_mmap_buffer(const struct audio_stream_out* stream, int32_t min_size_frames,
                                   struct audio_mmap_buffer_info* info) {
-    struct v28_audio_stream_out* amazon_stream = to_amazon(stream);
+    struct amazon_audio_stream_out* amazon_stream = to_amazon(stream);
 
     /* The HAL doesn't know about the flags at the end. */
     memset(info, 0, sizeof(*info));
@@ -190,14 +190,14 @@ static int out_create_mmap_buffer(const struct audio_stream_out* stream, int32_t
 
 static int out_get_mmap_position(const struct audio_stream_out* stream,
                                  struct audio_mmap_position* position) {
-    struct v28_audio_stream_out* amazon_stream = to_amazon(stream);
+    struct amazon_audio_stream_out* amazon_stream = to_amazon(stream);
 
     return amazon_stream->get_mmap_position(amazon_stream, position);
 }
 
 static void out_update_source_metadata(struct audio_stream_out* stream,
                                        const struct source_metadata* source_metadata) {
-    struct v28_audio_stream_out* amazon_stream = to_amazon(stream);
+    struct amazon_audio_stream_out* amazon_stream = to_amazon(stream);
 
     amazon_stream->update_source_metadata(amazon_stream, source_metadata);
 }
@@ -206,13 +206,14 @@ static void out_update_source_metadata(struct audio_stream_out* stream,
 #define FORWARD_COMMON(field) \
     out->stream.common.field = amazon_stream->common.field ? out_##field : nullptr
 
-struct v28_audio_stream_out_ext* create_v28_audio_stream_out_ext(
-        struct v28_audio_stream_out* amazon_stream) {
-    struct v28_audio_stream_out_ext* out;
+struct amazon_audio_stream_out_ext* create_amazon_audio_stream_out_ext(
+        struct amazon_audio_stream_out* amazon_stream) {
+    struct amazon_audio_stream_out_ext* out;
 
-    out = (struct v28_audio_stream_out_ext*)calloc(1, sizeof(struct v28_audio_stream_out_ext));
+    out = (struct amazon_audio_stream_out_ext*)calloc(1,
+                                                      sizeof(struct amazon_audio_stream_out_ext));
     if (!out) {
-        ALOGE("Failed to allocate memory for v28_audio_stream_out_ext");
+        ALOGE("Failed to allocate memory for amazon_audio_stream_out_ext");
         return NULL;
     }
 
@@ -260,58 +261,58 @@ struct v28_audio_stream_out_ext* create_v28_audio_stream_out_ext(
  * Input streams
  */
 
-static struct v28_audio_stream_in* to_amazon(const struct audio_stream_in* stream) {
-    return reinterpret_cast<const struct v28_audio_stream_in_ext*>(stream)->amazon_stream;
+static struct amazon_audio_stream_in* to_amazon(const struct audio_stream_in* stream) {
+    return reinterpret_cast<const struct amazon_audio_stream_in_ext*>(stream)->amazon_stream;
 }
 
-COMMON_METHODS(in, struct v28_audio_stream_in_ext)
+COMMON_METHODS(in, struct amazon_audio_stream_in_ext)
 
 static int in_standby(struct audio_stream* stream) {
-    struct audio_stream* common = to_amazon_common<struct v28_audio_stream_in_ext>(stream);
+    struct audio_stream* common = to_amazon_common<struct amazon_audio_stream_in_ext>(stream);
 
     return common->standby(common);
 }
 
 static int in_set_gain(struct audio_stream_in* stream, float gain) {
-    struct v28_audio_stream_in* amazon_stream = to_amazon(stream);
+    struct amazon_audio_stream_in* amazon_stream = to_amazon(stream);
 
     return amazon_stream->set_gain(amazon_stream, gain);
 }
 
 static ssize_t in_read(struct audio_stream_in* stream, void* buffer, size_t bytes) {
-    struct v28_audio_stream_in* amazon_stream = to_amazon(stream);
+    struct amazon_audio_stream_in* amazon_stream = to_amazon(stream);
 
     return amazon_stream->read(amazon_stream, buffer, bytes);
 }
 
 static uint32_t in_get_input_frames_lost(struct audio_stream_in* stream) {
-    struct v28_audio_stream_in* amazon_stream = to_amazon(stream);
+    struct amazon_audio_stream_in* amazon_stream = to_amazon(stream);
 
     return amazon_stream->get_input_frames_lost(amazon_stream);
 }
 
 static int in_get_capture_position(const struct audio_stream_in* stream, int64_t* frames,
                                    int64_t* time) {
-    struct v28_audio_stream_in* amazon_stream = to_amazon(stream);
+    struct amazon_audio_stream_in* amazon_stream = to_amazon(stream);
 
     return amazon_stream->get_capture_position(amazon_stream, frames, time);
 }
 
 static int in_start(const struct audio_stream_in* stream) {
-    struct v28_audio_stream_in* amazon_stream = to_amazon(stream);
+    struct amazon_audio_stream_in* amazon_stream = to_amazon(stream);
 
     return amazon_stream->start(amazon_stream);
 }
 
 static int in_stop(const struct audio_stream_in* stream) {
-    struct v28_audio_stream_in* amazon_stream = to_amazon(stream);
+    struct amazon_audio_stream_in* amazon_stream = to_amazon(stream);
 
     return amazon_stream->stop(amazon_stream);
 }
 
 static int in_create_mmap_buffer(const struct audio_stream_in* stream, int32_t min_size_frames,
                                  struct audio_mmap_buffer_info* info) {
-    struct v28_audio_stream_in* amazon_stream = to_amazon(stream);
+    struct amazon_audio_stream_in* amazon_stream = to_amazon(stream);
 
     /* The HAL doesn't know about the flags at the end. */
     memset(info, 0, sizeof(*info));
@@ -320,7 +321,7 @@ static int in_create_mmap_buffer(const struct audio_stream_in* stream, int32_t m
 
 static int in_get_mmap_position(const struct audio_stream_in* stream,
                                 struct audio_mmap_position* position) {
-    struct v28_audio_stream_in* amazon_stream = to_amazon(stream);
+    struct amazon_audio_stream_in* amazon_stream = to_amazon(stream);
 
     return amazon_stream->get_mmap_position(amazon_stream, position);
 }
@@ -328,16 +329,16 @@ static int in_get_mmap_position(const struct audio_stream_in* stream,
 static int in_get_active_microphones(const struct audio_stream_in* stream,
                                      struct audio_microphone_characteristic_t* mic_array,
                                      size_t* mic_count) {
-    struct v28_audio_stream_in* amazon_stream = to_amazon(stream);
+    struct amazon_audio_stream_in* amazon_stream = to_amazon(stream);
 
     return amazon_stream->get_active_microphones(amazon_stream, mic_array, mic_count);
 }
 
 static void in_update_sink_metadata(struct audio_stream_in* stream,
                                     const struct sink_metadata* sink_metadata) {
-    struct v28_audio_stream_in* amazon_stream = to_amazon(stream);
-    std::vector<struct v28_record_track_metadata> tracks(sink_metadata->track_count);
-    struct v28_sink_metadata amazon_metadata = {
+    struct amazon_audio_stream_in* amazon_stream = to_amazon(stream);
+    std::vector<struct amazon_record_track_metadata> tracks(sink_metadata->track_count);
+    struct amazon_sink_metadata amazon_metadata = {
             .track_count = tracks.size(),
             .tracks = tracks.data(),
     };
@@ -354,13 +355,13 @@ static void in_update_sink_metadata(struct audio_stream_in* stream,
 #define FORWARD_COMMON(field) \
     in->stream.common.field = amazon_stream->common.field ? in_##field : nullptr
 
-struct v28_audio_stream_in_ext* create_v28_audio_stream_in_ext(
-        struct v28_audio_stream_in* amazon_stream) {
-    struct v28_audio_stream_in_ext* in;
+struct amazon_audio_stream_in_ext* create_amazon_audio_stream_in_ext(
+        struct amazon_audio_stream_in* amazon_stream) {
+    struct amazon_audio_stream_in_ext* in;
 
-    in = (struct v28_audio_stream_in_ext*)calloc(1, sizeof(struct v28_audio_stream_in_ext));
+    in = (struct amazon_audio_stream_in_ext*)calloc(1, sizeof(struct amazon_audio_stream_in_ext));
     if (!in) {
-        ALOGE("Failed to allocate memory for v28_audio_stream_in_ext");
+        ALOGE("Failed to allocate memory for amazon_audio_stream_in_ext");
         return NULL;
     }
 

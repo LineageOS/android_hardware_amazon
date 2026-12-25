@@ -20,23 +20,23 @@
 #include "asp.h"
 #include "audio_amazon.h"
 
-struct v28_wrapper_audio_device {
+struct amazon_wrapper_audio_device {
     struct audio_hw_device device;
-    struct v28_audio_hw_device* amazon_device;
+    struct amazon_audio_hw_device* amazon_device;
 };
 
 static_assert(offsetof(struct amazon_audio_port_config, gain) ==
                       offsetof(struct audio_port_config, gain),
               "amazon_audio_port_config must match audio_port_config up to gain");
 
-static struct v28_audio_hw_device* to_amazon(const struct audio_hw_device* dev) {
-    return reinterpret_cast<const struct v28_wrapper_audio_device*>(dev)->amazon_device;
+static struct amazon_audio_hw_device* to_amazon(const struct audio_hw_device* dev) {
+    return reinterpret_cast<const struct amazon_wrapper_audio_device*>(dev)->amazon_device;
 }
 
 static void to_amazon_config(const struct audio_config* config,
-                             struct v28_audio_config* amazon_config) {
+                             struct amazon_audio_config* amazon_config) {
     const audio_offload_info_t* info = &config->offload_info;
-    struct v28_audio_offload_info* amazon_info = &amazon_config->offload_info;
+    struct amazon_audio_offload_info* amazon_info = &amazon_config->offload_info;
 
     memset(amazon_config, 0, sizeof(*amazon_config));
     amazon_config->sample_rate = config->sample_rate;
@@ -59,7 +59,7 @@ static void to_amazon_config(const struct audio_config* config,
     amazon_info->usage = info->usage;
 }
 
-static void from_amazon_config(const struct v28_audio_config* amazon_config,
+static void from_amazon_config(const struct amazon_audio_config* amazon_config,
                                struct audio_config* config) {
     config->sample_rate = amazon_config->sample_rate;
     config->channel_mask = amazon_config->channel_mask;
@@ -113,9 +113,9 @@ static void from_amazon_port_config(const struct amazon_audio_port_config* amazo
     }
 }
 
-static void to_amazon_port(const struct audio_port* port, struct v28_audio_port* amazon_port) {
+static void to_amazon_port(const struct audio_port* port, struct amazon_audio_port* amazon_port) {
     memset(amazon_port, 0, sizeof(*amazon_port));
-    memcpy(amazon_port, port, offsetof(struct v28_audio_port, active_config));
+    memcpy(amazon_port, port, offsetof(struct amazon_audio_port, active_config));
     to_amazon_port_config(&port->active_config, &amazon_port->active_config);
 
     switch (port->type) {
@@ -136,9 +136,9 @@ static void to_amazon_port(const struct audio_port* port, struct v28_audio_port*
     }
 }
 
-static void from_amazon_port(const struct v28_audio_port* amazon_port, struct audio_port* port) {
+static void from_amazon_port(const struct amazon_audio_port* amazon_port, struct audio_port* port) {
     memset(port, 0, sizeof(*port));
-    memcpy(port, amazon_port, offsetof(struct v28_audio_port, active_config));
+    memcpy(port, amazon_port, offsetof(struct amazon_audio_port, active_config));
     from_amazon_port_config(&amazon_port->active_config, &port->active_config);
 
     switch (amazon_port->type) {
@@ -160,19 +160,19 @@ static void from_amazon_port(const struct v28_audio_port* amazon_port, struct au
 }
 
 static uint32_t adev_get_supported_devices(const struct audio_hw_device* dev) {
-    struct v28_audio_hw_device* adev = to_amazon(dev);
+    struct amazon_audio_hw_device* adev = to_amazon(dev);
 
     return adev->get_supported_devices(adev);
 }
 
 static int adev_init_check(const struct audio_hw_device* dev) {
-    struct v28_audio_hw_device* adev = to_amazon(dev);
+    struct amazon_audio_hw_device* adev = to_amazon(dev);
 
     return adev->init_check(adev);
 }
 
 static int adev_set_voice_volume(struct audio_hw_device* dev, float volume) {
-    struct v28_audio_hw_device* adev = to_amazon(dev);
+    struct amazon_audio_hw_device* adev = to_amazon(dev);
     int rc = adev->set_voice_volume(adev, volume);
 
     asp_send_command(ASP_CMD_NOTIFY_VOICE_VOLUME, lroundf(volume * 100));
@@ -180,51 +180,51 @@ static int adev_set_voice_volume(struct audio_hw_device* dev, float volume) {
 }
 
 static int adev_set_master_volume(struct audio_hw_device* dev, float volume) {
-    struct v28_audio_hw_device* adev = to_amazon(dev);
+    struct amazon_audio_hw_device* adev = to_amazon(dev);
 
     return adev->set_master_volume(adev, volume);
 }
 
 static int adev_get_master_volume(struct audio_hw_device* dev, float* volume) {
-    struct v28_audio_hw_device* adev = to_amazon(dev);
+    struct amazon_audio_hw_device* adev = to_amazon(dev);
 
     return adev->get_master_volume(adev, volume);
 }
 
 static int adev_set_mode(struct audio_hw_device* dev, audio_mode_t mode) {
-    struct v28_audio_hw_device* adev = to_amazon(dev);
+    struct amazon_audio_hw_device* adev = to_amazon(dev);
 
     return adev->set_mode(adev, mode);
 }
 
 static int adev_set_mic_mute(struct audio_hw_device* dev, bool state) {
-    struct v28_audio_hw_device* adev = to_amazon(dev);
+    struct amazon_audio_hw_device* adev = to_amazon(dev);
 
     return adev->set_mic_mute(adev, state);
 }
 
 static int adev_get_mic_mute(const struct audio_hw_device* dev, bool* state) {
-    struct v28_audio_hw_device* adev = to_amazon(dev);
+    struct amazon_audio_hw_device* adev = to_amazon(dev);
 
     return adev->get_mic_mute(adev, state);
 }
 
 static int adev_set_parameters(struct audio_hw_device* dev, const char* kv_pairs) {
-    struct v28_audio_hw_device* adev = to_amazon(dev);
+    struct amazon_audio_hw_device* adev = to_amazon(dev);
 
     return adev->set_parameters(adev, kv_pairs);
 }
 
 static char* adev_get_parameters(const struct audio_hw_device* dev, const char* keys) {
-    struct v28_audio_hw_device* adev = to_amazon(dev);
+    struct amazon_audio_hw_device* adev = to_amazon(dev);
 
     return adev->get_parameters(adev, keys);
 }
 
 static size_t adev_get_input_buffer_size(const struct audio_hw_device* dev,
                                          const struct audio_config* config) {
-    struct v28_audio_hw_device* adev = to_amazon(dev);
-    struct v28_audio_config amazon_config;
+    struct amazon_audio_hw_device* adev = to_amazon(dev);
+    struct amazon_audio_config amazon_config;
 
     to_amazon_config(config, &amazon_config);
     return adev->get_input_buffer_size(adev, &amazon_config);
@@ -234,10 +234,10 @@ static int adev_open_output_stream(struct audio_hw_device* dev, audio_io_handle_
                                    audio_devices_t devices, audio_output_flags_t flags,
                                    struct audio_config* config,
                                    struct audio_stream_out** stream_out, const char* address) {
-    struct v28_audio_hw_device* adev = to_amazon(dev);
-    struct v28_audio_stream_out* amazon_stream = nullptr;
-    struct v28_audio_stream_out_ext* out;
-    struct v28_audio_config amazon_config;
+    struct amazon_audio_hw_device* adev = to_amazon(dev);
+    struct amazon_audio_stream_out* amazon_stream = nullptr;
+    struct amazon_audio_stream_out_ext* out;
+    struct amazon_audio_config amazon_config;
     int rc;
 
     to_amazon_config(config, &amazon_config);
@@ -246,7 +246,7 @@ static int adev_open_output_stream(struct audio_hw_device* dev, audio_io_handle_
     from_amazon_config(&amazon_config, config);
     if (rc) return rc;
 
-    out = create_v28_audio_stream_out_ext(amazon_stream);
+    out = create_amazon_audio_stream_out_ext(amazon_stream);
     if (!out) {
         adev->close_output_stream(adev, amazon_stream);
         return -ENOMEM;
@@ -258,9 +258,9 @@ static int adev_open_output_stream(struct audio_hw_device* dev, audio_io_handle_
 
 static void adev_close_output_stream(struct audio_hw_device* dev,
                                      struct audio_stream_out* stream_out) {
-    struct v28_audio_hw_device* adev = to_amazon(dev);
-    struct v28_audio_stream_out_ext* out =
-            reinterpret_cast<struct v28_audio_stream_out_ext*>(stream_out);
+    struct amazon_audio_hw_device* adev = to_amazon(dev);
+    struct amazon_audio_stream_out_ext* out =
+            reinterpret_cast<struct amazon_audio_stream_out_ext*>(stream_out);
 
     adev->close_output_stream(adev, out->amazon_stream);
     free(out);
@@ -270,10 +270,10 @@ static int adev_open_input_stream(struct audio_hw_device* dev, audio_io_handle_t
                                   audio_devices_t devices, struct audio_config* config,
                                   struct audio_stream_in** stream_in, audio_input_flags_t flags,
                                   const char* address, audio_source_t source) {
-    struct v28_audio_hw_device* adev = to_amazon(dev);
-    struct v28_audio_stream_in* amazon_stream = nullptr;
-    struct v28_audio_stream_in_ext* in;
-    struct v28_audio_config amazon_config;
+    struct amazon_audio_hw_device* adev = to_amazon(dev);
+    struct amazon_audio_stream_in* amazon_stream = nullptr;
+    struct amazon_audio_stream_in_ext* in;
+    struct amazon_audio_config amazon_config;
     int rc;
 
     if (asp_runs_capture(source) && (config->sample_rate != ASP_CAPTURE_SAMPLE_RATE ||
@@ -292,7 +292,7 @@ static int adev_open_input_stream(struct audio_hw_device* dev, audio_io_handle_t
     from_amazon_config(&amazon_config, config);
     if (rc) return rc;
 
-    in = create_v28_audio_stream_in_ext(amazon_stream);
+    in = create_amazon_audio_stream_in_ext(amazon_stream);
     if (!in) {
         adev->close_input_stream(adev, amazon_stream);
         return -ENOMEM;
@@ -307,9 +307,9 @@ static int adev_open_input_stream(struct audio_hw_device* dev, audio_io_handle_t
 
 static void adev_close_input_stream(struct audio_hw_device* dev,
                                     struct audio_stream_in* stream_in) {
-    struct v28_audio_hw_device* adev = to_amazon(dev);
-    struct v28_audio_stream_in_ext* in =
-            reinterpret_cast<struct v28_audio_stream_in_ext*>(stream_in);
+    struct amazon_audio_hw_device* adev = to_amazon(dev);
+    struct amazon_audio_stream_in_ext* in =
+            reinterpret_cast<struct amazon_audio_stream_in_ext*>(stream_in);
 
     adev->close_input_stream(adev, in->amazon_stream);
     free(in);
@@ -318,25 +318,25 @@ static void adev_close_input_stream(struct audio_hw_device* dev,
 static int adev_get_microphones(const struct audio_hw_device* dev,
                                 struct audio_microphone_characteristic_t* mic_array,
                                 size_t* mic_count) {
-    struct v28_audio_hw_device* adev = to_amazon(dev);
+    struct amazon_audio_hw_device* adev = to_amazon(dev);
 
     return adev->get_microphones(adev, mic_array, mic_count);
 }
 
 static int adev_dump(const struct audio_hw_device* dev, int fd) {
-    struct v28_audio_hw_device* adev = to_amazon(dev);
+    struct amazon_audio_hw_device* adev = to_amazon(dev);
 
     return adev->dump(adev, fd);
 }
 
 static int adev_set_master_mute(struct audio_hw_device* dev, bool mute) {
-    struct v28_audio_hw_device* adev = to_amazon(dev);
+    struct amazon_audio_hw_device* adev = to_amazon(dev);
 
     return adev->set_master_mute(adev, mute);
 }
 
 static int adev_get_master_mute(struct audio_hw_device* dev, bool* mute) {
-    struct v28_audio_hw_device* adev = to_amazon(dev);
+    struct amazon_audio_hw_device* adev = to_amazon(dev);
 
     return adev->get_master_mute(adev, mute);
 }
@@ -345,7 +345,7 @@ static int adev_create_audio_patch(struct audio_hw_device* dev, unsigned int num
                                    const struct audio_port_config* sources, unsigned int num_sinks,
                                    const struct audio_port_config* sinks,
                                    audio_patch_handle_t* handle) {
-    struct v28_audio_hw_device* adev = to_amazon(dev);
+    struct amazon_audio_hw_device* adev = to_amazon(dev);
     struct amazon_audio_port_config amazon_sources[AUDIO_PATCH_PORTS_MAX];
     struct amazon_audio_port_config amazon_sinks[AUDIO_PATCH_PORTS_MAX];
 
@@ -361,14 +361,14 @@ static int adev_create_audio_patch(struct audio_hw_device* dev, unsigned int num
 }
 
 static int adev_release_audio_patch(struct audio_hw_device* dev, audio_patch_handle_t handle) {
-    struct v28_audio_hw_device* adev = to_amazon(dev);
+    struct amazon_audio_hw_device* adev = to_amazon(dev);
 
     return adev->release_audio_patch(adev, handle);
 }
 
 static int adev_get_audio_port(struct audio_hw_device* dev, struct audio_port* port) {
-    struct v28_audio_hw_device* adev = to_amazon(dev);
-    struct v28_audio_port amazon_port;
+    struct amazon_audio_hw_device* adev = to_amazon(dev);
+    struct amazon_audio_port amazon_port;
     int rc;
 
     if (!adev->get_audio_port) return -ENOSYS;
@@ -382,7 +382,7 @@ static int adev_get_audio_port(struct audio_hw_device* dev, struct audio_port* p
 
 static int adev_set_audio_port_config(struct audio_hw_device* dev,
                                       const struct audio_port_config* config) {
-    struct v28_audio_hw_device* adev = to_amazon(dev);
+    struct amazon_audio_hw_device* adev = to_amazon(dev);
     struct amazon_audio_port_config amazon_config;
 
     to_amazon_port_config(config, &amazon_config);
@@ -390,8 +390,8 @@ static int adev_set_audio_port_config(struct audio_hw_device* dev,
 }
 
 static int adev_close(hw_device_t* device) {
-    struct v28_wrapper_audio_device* ctx =
-            reinterpret_cast<struct v28_wrapper_audio_device*>(device);
+    struct amazon_wrapper_audio_device* ctx =
+            reinterpret_cast<struct amazon_wrapper_audio_device*>(device);
 
     ctx->amazon_device->common.close(&ctx->amazon_device->common);
     free(ctx);
@@ -402,7 +402,7 @@ static int adev_close(hw_device_t* device) {
 #define FORWARD(field) adev->device.field = adev->amazon_device->field ? adev_##field : nullptr
 
 static int adev_open(const hw_module_t* module, const char* name, hw_device_t** device) {
-    struct v28_wrapper_audio_device* adev;
+    struct amazon_wrapper_audio_device* adev;
     const struct hw_module_t* amazon_module;
     int rc;
 
@@ -416,7 +416,8 @@ static int adev_open(const hw_module_t* module, const char* name, hw_device_t** 
         return rc;
     }
 
-    adev = (struct v28_wrapper_audio_device*)calloc(1, sizeof(struct v28_wrapper_audio_device));
+    adev = (struct amazon_wrapper_audio_device*)calloc(1,
+                                                       sizeof(struct amazon_wrapper_audio_device));
     if (!adev) return -ENOMEM;
 
     rc = amazon_module->methods->open(amazon_module, name,
