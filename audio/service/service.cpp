@@ -83,6 +83,7 @@ int main(int /* argc */, char* /* argv */[]) {
     const std::vector<InterfacesList> mandatoryInterfaces = {
         {
             "Audio Core API",
+            "android.hardware.audio@6.0::IDevicesFactory",
             "fireos.hardware.audio@6.0::IDevicesFactory",
         },
         {
