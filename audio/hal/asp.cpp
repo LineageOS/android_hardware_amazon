@@ -13,6 +13,8 @@ typedef int (*asp_command_t)(void* pipeline, int code, int size, void* data, voi
                              int* reply_size);
 
 static asp_command_t get_asp_command() {
+    if (AMAZON_AUDIO_HAL_VERSION >= 30) return nullptr;
+
     static const asp_command_t asp_command = [] {
         void* handle = dlopen("libasp.so", RTLD_NOW | RTLD_NOLOAD);
 

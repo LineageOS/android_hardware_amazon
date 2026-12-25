@@ -334,6 +334,21 @@ static int in_get_active_microphones(const struct audio_stream_in* stream,
     return amazon_stream->get_active_microphones(amazon_stream, mic_array, mic_count);
 }
 
+#if AMAZON_AUDIO_HAL_VERSION >= 30
+static int in_set_microphone_direction(const struct audio_stream_in* stream,
+                                       audio_microphone_direction_t direction) {
+    struct amazon_audio_stream_in* amazon_stream = to_amazon(stream);
+
+    return amazon_stream->set_microphone_direction(amazon_stream, direction);
+}
+
+static int in_set_microphone_field_dimension(const struct audio_stream_in* stream, float zoom) {
+    struct amazon_audio_stream_in* amazon_stream = to_amazon(stream);
+
+    return amazon_stream->set_microphone_field_dimension(amazon_stream, zoom);
+}
+#endif
+
 static void in_update_sink_metadata(struct audio_stream_in* stream,
                                     const struct sink_metadata* sink_metadata) {
     struct amazon_audio_stream_in* amazon_stream = to_amazon(stream);
@@ -346,6 +361,11 @@ static void in_update_sink_metadata(struct audio_stream_in* stream,
     for (size_t i = 0; i < tracks.size(); i++) {
         tracks[i].source = sink_metadata->tracks[i].source;
         tracks[i].gain = sink_metadata->tracks[i].gain;
+#if AMAZON_AUDIO_HAL_VERSION >= 30
+        tracks[i].dest_device = sink_metadata->tracks[i].dest_device;
+        memcpy(tracks[i].dest_device_address, sink_metadata->tracks[i].dest_device_address,
+               sizeof(tracks[i].dest_device_address));
+#endif
     }
 
     amazon_stream->update_sink_metadata(amazon_stream, &amazon_metadata);
@@ -391,6 +411,10 @@ struct amazon_audio_stream_in_ext* create_amazon_audio_stream_in_ext(
     FORWARD(create_mmap_buffer);
     FORWARD(get_mmap_position);
     FORWARD(get_active_microphones);
+#if AMAZON_AUDIO_HAL_VERSION >= 30
+    FORWARD(set_microphone_direction);
+    FORWARD(set_microphone_field_dimension);
+#endif
     FORWARD(update_sink_metadata);
 
     return in;

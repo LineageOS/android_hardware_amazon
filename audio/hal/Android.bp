@@ -3,8 +3,39 @@
 // SPDX-License-Identifier: Apache-2.0
 //
 
+soong_config_module_type {
+    name: "amazon_audio_cc_defaults",
+    module_type: "cc_defaults",
+    config_namespace: "amazon_audio",
+    variables: ["hal_version"],
+    properties: ["cflags"],
+}
+
+soong_config_string_variable {
+    name: "hal_version",
+    values: [
+        "v28",
+        "v30",
+    ],
+}
+
+amazon_audio_cc_defaults {
+    name: "amazon_audio_hal_defaults",
+    soong_config_variables: {
+        hal_version: {
+            v30: {
+                cflags: ["-DAMAZON_AUDIO_HAL_VERSION=30"],
+            },
+            conditions_default: {
+                cflags: ["-DAMAZON_AUDIO_HAL_VERSION=28"],
+            },
+        },
+    },
+}
+
 cc_library_shared {
     name: "audio.primary.amazon_wrapper",
+    defaults: ["amazon_audio_hal_defaults"],
     relative_install_path: "hw",
     vendor: true,
     compile_multilib: "32",

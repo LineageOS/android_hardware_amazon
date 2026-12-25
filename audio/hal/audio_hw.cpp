@@ -29,6 +29,12 @@ static_assert(offsetof(struct amazon_audio_port_config, gain) ==
                       offsetof(struct audio_port_config, gain),
               "amazon_audio_port_config must match audio_port_config up to gain");
 
+#if AMAZON_AUDIO_HAL_VERSION >= 30
+static_assert(sizeof(struct amazon_audio_config) == sizeof(struct audio_config));
+static_assert(offsetof(struct amazon_audio_port_config, ext) ==
+              offsetof(struct audio_port_config, ext));
+#endif
+
 static struct amazon_audio_hw_device* to_amazon(const struct audio_hw_device* dev) {
     return reinterpret_cast<const struct amazon_wrapper_audio_device*>(dev)->amazon_device;
 }
@@ -44,7 +50,8 @@ static void to_amazon_config(const struct audio_config* config,
     amazon_config->format = config->format;
     amazon_config->frame_count = config->frame_count;
 
-    amazon_info->version = AUDIO_MAKE_OFFLOAD_INFO_VERSION(0, 1);
+    amazon_info->version =
+            AUDIO_MAKE_OFFLOAD_INFO_VERSION(0, AMAZON_AUDIO_HAL_VERSION >= 30 ? 2 : 1);
     amazon_info->size = sizeof(*amazon_info);
     amazon_info->sample_rate = info->sample_rate;
     amazon_info->channel_mask = info->channel_mask;
@@ -57,6 +64,11 @@ static void to_amazon_config(const struct audio_config* config,
     amazon_info->bit_width = info->bit_width;
     amazon_info->offload_buffer_size = info->offload_buffer_size;
     amazon_info->usage = info->usage;
+#if AMAZON_AUDIO_HAL_VERSION >= 30
+    amazon_info->encapsulation_mode = info->encapsulation_mode;
+    amazon_info->content_id = info->content_id;
+    amazon_info->sync_id = info->sync_id;
+#endif
 }
 
 static void from_amazon_config(const struct amazon_audio_config* amazon_config,
@@ -124,6 +136,11 @@ static void to_amazon_port(const struct audio_port* port, struct amazon_audio_po
             amazon_port->ext.device.type = port->ext.device.type;
             memcpy(amazon_port->ext.device.address, port->ext.device.address,
                    sizeof(amazon_port->ext.device.address));
+#if AMAZON_AUDIO_HAL_VERSION >= 30
+            amazon_port->ext.device.encapsulation_modes = port->ext.device.encapsulation_modes;
+            amazon_port->ext.device.encapsulation_metadata_types =
+                    port->ext.device.encapsulation_metadata_types;
+#endif
             break;
         case AUDIO_PORT_TYPE_MIX:
             amazon_port->ext.mix = port->ext.mix;
@@ -147,6 +164,11 @@ static void from_amazon_port(const struct amazon_audio_port* amazon_port, struct
             port->ext.device.type = amazon_port->ext.device.type;
             memcpy(port->ext.device.address, amazon_port->ext.device.address,
                    sizeof(amazon_port->ext.device.address));
+#if AMAZON_AUDIO_HAL_VERSION >= 30
+            port->ext.device.encapsulation_modes = amazon_port->ext.device.encapsulation_modes;
+            port->ext.device.encapsulation_metadata_types =
+                    amazon_port->ext.device.encapsulation_metadata_types;
+#endif
             break;
         case AUDIO_PORT_TYPE_MIX:
             port->ext.mix = amazon_port->ext.mix;

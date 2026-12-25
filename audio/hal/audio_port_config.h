@@ -18,8 +18,8 @@ struct amazon_audio_port_config_device_ext {
 };
 
 /**
- * audio_port_config as our audio HALs know it, from before the flags field
- * was added in front of ext.
+ * audio_port_config as our audio HALs know it, Android 9 ones are from before
+ * the flags field was added in front of ext.
  */
 struct amazon_audio_port_config {
     audio_port_handle_t id;
@@ -30,6 +30,9 @@ struct amazon_audio_port_config {
     audio_channel_mask_t channel_mask;
     audio_format_t format;
     struct audio_gain_config gain;
+#if AMAZON_AUDIO_HAL_VERSION >= 30
+    union audio_io_flags flags;
+#endif
     union {
         struct amazon_audio_port_config_device_ext device;
         struct audio_port_config_mix_ext mix;

@@ -23,6 +23,11 @@ struct amazon_audio_offload_info {
     uint32_t bit_width;
     uint32_t offload_buffer_size;
     audio_usage_t usage;
+#if AMAZON_AUDIO_HAL_VERSION >= 30
+    audio_encapsulation_mode_t encapsulation_mode;
+    int32_t content_id;
+    int32_t sync_id;
+#endif
 } __attribute__((aligned(8)));
 
 struct __attribute__((aligned(8))) amazon_audio_config {
@@ -37,6 +42,10 @@ struct amazon_audio_port_device_ext {
     audio_module_handle_t hw_module;
     audio_devices_t type;
     char address[AUDIO_DEVICE_MAX_ADDRESS_LEN];
+#if AMAZON_AUDIO_HAL_VERSION >= 30
+    uint32_t encapsulation_modes;
+    uint32_t encapsulation_metadata_types;
+#endif
 };
 
 struct amazon_audio_port {
@@ -63,6 +72,10 @@ struct amazon_audio_port {
 struct amazon_record_track_metadata {
     audio_source_t source;
     float gain;
+#if AMAZON_AUDIO_HAL_VERSION >= 30
+    audio_devices_t dest_device;
+    char dest_device_address[AUDIO_DEVICE_MAX_ADDRESS_LEN];
+#endif
 };
 
 struct amazon_sink_metadata {
@@ -112,6 +125,11 @@ struct amazon_audio_stream_in {
     int (*get_active_microphones)(const struct amazon_audio_stream_in* stream,
                                   struct audio_microphone_characteristic_t* mic_array,
                                   size_t* mic_count);
+#if AMAZON_AUDIO_HAL_VERSION >= 30
+    int (*set_microphone_direction)(const struct amazon_audio_stream_in* stream,
+                                    audio_microphone_direction_t direction);
+    int (*set_microphone_field_dimension)(const struct amazon_audio_stream_in* stream, float zoom);
+#endif
     void (*update_sink_metadata)(struct amazon_audio_stream_in* stream,
                                  const struct amazon_sink_metadata* sink_metadata);
 };
