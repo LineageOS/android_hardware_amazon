@@ -1,0 +1,21 @@
+//
+// SPDX-FileCopyrightText: The LineageOS Project
+// SPDX-License-Identifier: Apache-2.0
+//
+
+cc_binary {
+    name: "vendor.lineage.accessories-service.amazon",
+    defaults: ["vendor.lineage.accessories-support-ndk-defaults"],
+    init_rc: ["vendor.lineage.accessories-service.amazon.rc"],
+    vintf_fragments: ["vendor.lineage.accessories-service.amazon.xml"],
+    vendor: true,
+    relative_install_path: "hw",
+    srcs: [
+        "AmazonPen.cpp",
+        "service.cpp",
+    ],
+    shared_libs: [
+        "libbase",
+        "libbinder_ndk",
+    ],
+}

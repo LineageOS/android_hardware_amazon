@@ -1,2 +1,5 @@
 # IDME
 genfscon proc /idme u:object_r:vendor_proc_idme:s0
+
+# Stylus
+genfscon sysfs /devices/virtual/stylus_uevent u:object_r:vendor_sysfs_stylus:s0
